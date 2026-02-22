@@ -4,6 +4,13 @@ from aiogram import Bot, Dispatcher, types, F
 from aiogram.filters import Command
 from aiogram.utils.keyboard import ReplyKeyboardBuilder
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from aiohttp import web
+
+async def handle(request):
+    return web.Response(text="Метеостанция в порядке!")
+
+app = web.Application()
+app.router.add_get('/', handle)
 
 # Твои ключи
 TOKEN = "8342314433:AAFbOf7D3OsDWjZKKiEdeaSz-fFs5hgd2kQ"
@@ -185,7 +192,19 @@ async def main():
     scheduler.add_job(daily_broadcast, "cron", hour=8, minute=0)
     scheduler.start()
     print("Метеостанция запущена!")
+    async def main():
+    # ... твой старый код (создание сессии и т.д.) ...
+
+    # --- Добавь вот эти 4 строчки ПЕРЕД dp.start_polling ---
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, '0.0.0.0', 10000) # Открываем ту самую дверь 10000
+    await site.start()
+    # -----------------------------------------------------
+
+    await dp.start_polling(bot)
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
+
     asyncio.run(main())
